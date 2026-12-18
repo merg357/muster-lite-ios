@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Muster Lite</title>
+<style>
+:root{--bg:#0b1017;--panel:#141b28;--panel2:#1a2334;--line:#26314a;--ink:#eef2f8;--mut:#93a1b5;--acc:#ffb02e;--acc2:#ff7847;--ok:#3ecf7a;--warn:#ffb02e;--bad:#ff5a5a;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d1420,#0b1017);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header .ttl{font-size:19px;font-weight:800;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;color:var(--mut);font-weight:600}
+#btnBack{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:15px;font-weight:700;display:none}
+main{padding:14px 14px 90px;max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.mut{color:var(--mut)} .small{font-size:13px} .tiny{font-size:11.5px}
+.big{font-size:30px;font-weight:800;letter-spacing:.2px}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0b1017;border:none;border-radius:11px;padding:12px 16px;font-size:15.5px;font-weight:800;width:100%}
+.btn.acc2{background:var(--acc2);color:#0b1017}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 13px;font-size:14px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700}
+.chip.on{background:var(--acc);color:#0b1017;border-color:var(--acc)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin:0 0 10px;text-align:left;width:100%;color:var(--ink)}
+.item .t{font-weight:800;font-size:16px}
+.item .d{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:2.5px 10px;font-size:12px;font-weight:800;vertical-align:middle}
+.badge.ok{background:rgba(62,207,122,.16);color:var(--ok)}
+.badge.warn{background:rgba(255,176,46,.16);color:var(--warn)}
+.badge.bad{background:rgba(255,90,90,.16);color:var(--bad)}
+.badge.dim{background:var(--panel2);color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+canvas.pv{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv b{text-align:right}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin:0}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;background:#0d1420;border-top:1px solid var(--line);display:flex;z-index:30}
+nav#tabs button{flex:1;background:none;border:none;color:var(--mut);padding:11px 2px 13px;font-size:12.5px;font-weight:700}
+nav#tabs button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#222e44;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.notice{border-left:4px solid var(--warn);background:rgba(255,176,46,.08);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.good{border-left-color:var(--ok);background:rgba(62,207,122,.08)}
+a{color:var(--acc)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{flex:1;background:none;border:none;color:var(--mut);padding:10px 4px;font-weight:800;font-size:14px}
+.seg button.on{background:var(--acc);color:#0b1017}
+</style>
+</head>
+<body>
+<header>
+  <button id="btnBack" type="button">‹ Back</button>
+  <div style="flex:1;min-width:0"><div class="ttl" id="hdrTitle">Muster Lite</div><div class="sub" id="hdrSub"></div></div>
+</header>
+<main id="main">
+<div id="toast"></div>
+<script>
+"use strict";
+const SLUG = "muster-lite";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const money2 = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function toast(msg, ms) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(window.__toastT); window.__toastT = setTimeout(() => t.classList.remove("on"), ms || 2400);
+}
+/* ---------- storage ---------- */
+function loadJSON(key, fallback) {
+  try { const v = localStorage.getItem(SLUG + "_" + key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, val) { try { localStorage.setItem(SLUG + "_" + key, JSON.stringify(val)); } catch (e) {} }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+/* ---------- navigation ---------- */
+let __view = "home", __stack = [];
+window.__curView = "home";
+function show(name, push) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  const el = $("view-" + name);
+  if (el) el.classList.add("on");
+  if (push && __view !== name) __stack.push(__view);
+  __view = name; window.__curView = name;
+  const sub = name !== "home";
+  $("btnBack").style.display = sub ? "block" : "none";
+  document.querySelectorAll("nav#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  try { if (window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(sub); } catch (e) {}
+  window.scrollTo(0, 0);
+  if (window.__onShow) window.__onShow(name);
+}
+function goBack() {
+  const prev = __stack.pop();
+  if (prev) show(prev, false); else show("home", false);
+}
+window.PRBack = goBack;
+$("btnBack").addEventListener("click", goBack);
+/* ---------- bridges (native when present; recorded for QC in a browser) ---------- */
+window.__exports = [];
+function bridgeRec(kind, name, data) { window.__exports.push({kind, name, data}); window.__lastExport = {kind, name, data}; }
+const FB = () => (window.ForgeBridge || null);
+function exportPng(canvas, name) {
+  const url = canvas.toDataURL("image/png");
+  const b64 = url.split(",")[1];
+  bridgeRec("png", name, url);
+  const fb = FB(); if (fb && fb.savePng) fb.savePng(b64, name); else toast("Saved " + name);
+}
+function shareCanvas(canvas, name, text) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("sharePng", name, url);
+  const fb = FB(); if (fb && fb.sharePng) fb.sharePng(url.split(",")[1], name, text || "");
+}
+function exportPdfPages(canvases, name, wIn, hIn) {
+  const pages = canvases.map(c => c.toDataURL("image/png").split(",")[1]);
+  bridgeRec("pdfMulti", name, {pages: pages.length, wIn, hIn, first: canvases[0].toDataURL("image/png")});
+  const fb = FB(); if (fb && fb.savePdfMulti) fb.savePdfMulti(JSON.stringify(pages), name, wIn, hIn); else toast("Saved " + name);
+}
+function exportPdfExact(canvas, name, wIn, hIn) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("pdfExact", name, {wIn, hIn, img: url});
+  const fb = FB(); if (fb && fb.savePdfExact) fb.savePdfExact(url.split(",")[1], name, wIn, hIn); else toast("Saved " + name);
+}
+function exportText(text, name) {
+  bridgeRec("text", name, text);
+  const fb = FB(); if (fb && fb.saveText) fb.saveText(text, name); else toast("Saved " + name);
+}
+function shareText(text, subject) {
+  bridgeRec("shareText", subject || "", text);
+  const fb = FB(); if (fb && fb.shareText) fb.shareText(text, subject || "");
+}
+function openExt(url) {
+  bridgeRec("url", url, url);
+  try { if (window.AndroidBridge && AndroidBridge.openUrl) { AndroidBridge.openUrl(url); return; } } catch (e) {}
+  window.open(url, "_blank");
+}
+window.__onForgeResult = (action, ok) => { if (!ok) toast("That export did not finish — try again"); };
+/* ---------- fleet review gate (REVIEW-GATE-STANDARD, canonical) ----------
+   Fires from a success moment only, after the 3rd completed core action,
+   at most once per 30 days, at most twice lifetime. */
+const XP_SEEN = SLUG + "_xp_sessions", XP_LAST = SLUG + "_xp_last", XP_SHOWN = SLUG + "_xp_shown", XP_COUNT = SLUG + "_xp_count";
+const XP = {
+  sessions: 0,
+  init() {
+    try { this.sessions = (parseInt(localStorage.getItem(XP_SEEN) || "0", 10) || 0) + 1; localStorage.setItem(XP_SEEN, String(this.sessions)); }
+    catch (e) { this.sessions = 2; }
+  },
+  count() { try { return parseInt(localStorage.getItem(XP_COUNT) || "0", 10) || 0; } catch (e) { return 0; } },
+  eligible() {
+    try {
+      if (this.count() < 3) return false;
+      if ((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) >= 2) return false;
+      const last = parseInt(localStorage.getItem(XP_LAST) || "0", 10) || 0;
+      if (last && Date.now() - last < 30 * 24 * 3600 * 1000) return false;
+    } catch (e) { return false; }
+    return true;
+  },
+  success() {
+    try { localStorage.setItem(XP_COUNT, String(this.count() + 1)); } catch (e) {}
+    if (!this.eligible()) return;
+    if (!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+    try {
+      localStorage.setItem(XP_LAST, String(Date.now()));
+      localStorage.setItem(XP_SHOWN, String((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) + 1));
+    } catch (e) {}
+    try { ReviewBridge.requestReview(); } catch (e) {}
+  }
+};
+XP.init();
+</script>
+<section class="view" id="view-home">
+  <div class="hero">
+    <div class="k">Volunteer crew coordination</div>
+    <h2>Who's here, who's checked in, what's next.</h2>
+    <p>Muster Lite is the pocket version of the Muster board: a volunteer roster with skills, crews with PAR accountability check-ins, a tasking board that ranks crews by skill match, and the three recovery phases — all on one device, no network needed.</p>
+    <div class="row"><button class="btn acc" data-act="go-people">+ Enroll volunteer</button><button class="btn ghost" data-act="go-tasks">Tasking board</button></div>
+  </div>
+  <div id="phase-banner"></div>
+  <h3 class="sec">Crews &amp; PAR accountability</h3>
+  <div id="board-crews"></div>
+  <h3 class="sec">Open tasks</h3>
+  <div id="board-tasks"></div>
+  <p class="tiny"><b>Training and organization aid only.</b> Muster Lite is not a dispatch system and must never be relied on for life-safety accountability — PAR here is a coordination timer, not a safety system. No maps, no team-server sync, no messaging: everything lives on this device.</p>
+</section>
+
+<section class="view" id="view-people">
+  <h3 class="sec">Enroll a volunteer</h3>
+  <label class="fld">Name<input id="v-name" type="text" placeholder="e.g. Sam Carter"></label>
+  <label class="fld">Contact (phone or radio call sign)<input id="v-contact" type="text"></label>
+  <div class="fld"><span>Skills (§9.4 set)</span><div id="v-skills" class="chips"></div></div>
+  <label class="fld">Notes<input id="v-notes" type="text" placeholder="Optional"></label>
+  <label class="checkrow"><input id="v-waiver" type="checkbox"> Volunteer attested the liability waiver in person</label>
+  <p class="tiny">The attestation is a local record only — a placeholder checkbox, not an electronic signature and not a signed document.</p>
+  <button class="btn acc" data-act="enroll">Enroll</button>
+  <h3 class="sec">Roster</h3>
+  <div id="roster"></div>
+</section>
+
+<section class="view" id="view-crews">
+  <h3 class="sec">New crew</h3>
+  <label class="fld">Crew name<input id="c-name" type="text" placeholder="e.g. Crew Alpha"></label>
+  <label class="fld">Crew leader<select id="c-leader"></select></label>
+  <div class="fld"><span>Members</span><div id="c-members" class="chips"></div></div>
+  <label class="fld">PAR check-in interval
+    <select id="c-par"><option value="60">1 minute (drill)</option><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="1800" selected>30 minutes (field)</option><option value="3600">60 minutes</option></select></label>
+  <button class="btn acc" data-act="create-crew">Create crew</button>
+  <h3 class="sec">Crews</h3>
+  <div id="crew-list"></div>
+</section>
+
+<section class="view" id="view-tasks">
+  <h3 class="sec">Post a task</h3>
+  <p class="tiny" id="phase-types"></p>
+  <label class="fld">Title<input id="t-title" type="text" placeholder="e.g. Tarp the blue roof on Oak St"></label>
+  <label class="fld">Type<select id="t-type"></select></label>
+  <label class="fld">Location (text — Lite has no map)<input id="t-loc" type="text" placeholder="e.g. 12 Oak St, or lat, lon"></label>
+  <div class="fld"><span>Skills needed</span><div id="t-skills" class="chips"></div></div>
+  <button class="btn acc" data-act="create-task">Post task</button>
+  <h3 class="sec">Tasking board</h3>
+  <div id="task-list"></div>
+</section>
+
+<section class="view" id="view-log">
+  <h3 class="sec">Event log &amp; hours</h3>
+  <div id="hours-box"></div>
+  <div class="row"><button class="btn acc" data-act="export-csv">Export after-action CSV</button></div>
+  <p class="tiny">The log is append-only: enrollments, crew creation, PAR check-ins, task events, phase advances and hours are recorded as they happen and never edited after the fact.</p>
+  <div id="event-list"></div>
+</section>
+
+<style>
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.chips label{border:1.5px solid var(--line);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--mut)}
+.chips label:has(input:checked){border-color:var(--acc);color:var(--acc)}
+.chips input{accent-color:var(--acc)}
+.checkrow{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin:10px 0}
+.par-ok{color:var(--good);font-weight:800}.par-missed{color:var(--bad);font-weight:800}
+.evt{padding:7px 2px;border-top:1px solid var(--line);font-size:13.5px}
+.evt b{color:var(--acc)}
+select,input[type=text],input[type=number],textarea{width:100%}
+</style>
+
+<nav id="tabs">
+  <button type="button" data-view="home" class="on">Board</button>
+  <button type="button" data-view="people">People</button>
+  <button type="button" data-view="crews">Crews</button>
+  <button type="button" data-view="tasks">Tasks</button>
+  <button type="button" data-view="log">Log</button>
+</nav>
+
+</main>
+<script>
+"use strict";
+/* Muster Lite — faithful JS port of Muster v1
+   (~/workspace/muster-build-2026-12-09/src/app.py, drill-proven
+   2026-12-09): SKILLS §9.4 set, PHASES templates, PAR countdown +
+   PAR MISSED, skill-match ranking, task lifecycle, append-only event
+   log, hours on completion with the 0.25 h floor, FEMA in-kind CSV.
+   Deliberately OUT (per the Lite walls): TAK/ATAK, maps, BreezeDoc
+   (local attestation placeholder, labeled), team sync. */
+var SKILLS = ["Medical", "Chainsaw", "Truck/Trailer", "Driver", "Cooking",
+  "Languages", "Ham Radio", "Strong Back", "Search & Rescue", "General Labor"];
+var PHASES = [
+  { name: "Phase 0 - Day 0: Search & Welfare", task_types: ["Welfare Check", "Search Sweep", "Medical Aid", "Beacon Response", "Damage Report"] },
+  { name: "Phase 1 - Days 1-3: Stabilize", task_types: ["Tarp Roof", "Tree / Debris Removal", "Muck-Out", "Supply Drop", "Generator Setup"] },
+  { name: "Phase 2 - Week 1+: Recover", task_types: ["Repairs", "Supply Distribution", "Case Follow-Up", "Rebuild Support", "Wellness Visit"] }
+];
+var ALL_TASK_TYPES = Array.from(new Set(PHASES.reduce(function (a, p) { return a.concat(p.task_types); }, []))).sort();
+function nowS() { return Math.floor(Date.now() / 1000); }
+function fmtTs(ts) {
+  var d = new Date(ts * 1000), p = function (n) { return String(n).padStart(2, "0"); };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function seedState() {
+  var t = nowS();
+  var vols = [
+    { id: 1, name: "Sam Carter", skills: ["Medical", "Driver"], contact: "555-0142", notes: "", waiver: "attested" },
+    { id: 2, name: "Jo Reyes", skills: ["Chainsaw", "Strong Back"], contact: "555-0117", notes: "", waiver: "attested" },
+    { id: 3, name: "Pat Nguyen", skills: ["Cooking", "Languages"], contact: "555-0103", notes: "", waiver: "pending" },
+    { id: 4, name: "Alex Brooks", skills: ["Ham Radio", "Search & Rescue", "Driver"], contact: "KB4-SAMPLE", notes: "", waiver: "attested" }
+  ];
+  var crews = [{ id: 1, name: "Crew Alpha", leaderId: 1, parSec: 1800, lastCheckin: t, members: [1, 2, 4] }];
+  var tasks = [
+    { id: 1, title: "Welfare check — sample household", type: "Welfare Check", loc: "Sample St (training)", skillsNeeded: ["Medical"], status: "open", crewId: 0, photoNote: "", createdAt: t, assignedAt: 0, completedAt: 0 },
+    { id: 2, title: "Tarp the sample roof", type: "Tarp Roof", loc: "Training site", skillsNeeded: ["Strong Back", "Chainsaw"], status: "open", crewId: 0, photoNote: "", createdAt: t, assignedAt: 0, completedAt: 0 }
+  ];
+  return { vols: vols, crews: crews, tasks: tasks, phase: 0, nextVol: 5, nextCrew: 2, nextTask: 3,
+    events: [{ ts: t, kind: "seed", detail: "Sample training operation loaded (fictional people — replace with your roster)" }] };
+}
+var S = loadJSON("state", null);
+if (!S) { S = seedState(); saveJSON("state", S); }
+function save() { saveJSON("state", S); }
+function logEvent(kind, detail) { S.events.push({ ts: nowS(), kind: kind, detail: detail }); }
+function volById(id) { return S.vols.filter(function (v) { return v.id === id; })[0]; }
+function crewById(id) { return S.crews.filter(function (c) { return c.id === id; })[0]; }
+function parStatus(crew, t) {
+  var due = crew.lastCheckin + crew.parSec - t;
+  return { dueIn: due, missed: due <= 0 };
+}
+function matchScore(task, crew) {
+  var have = new Set();
+  crew.members.forEach(function (mid) { var v = volById(mid); if (v) v.skills.forEach(function (s) { have.add(s); }); });
+  var got = task.skillsNeeded.filter(function (s) { return have.has(s); });
+  return { score: got.length, got: got };
+}
+function hoursByPerson() {
+  var h = {};
+  S.events.forEach(function (e) {
+    if (e.kind !== "hours") return;
+    var i = e.detail.lastIndexOf(":");
+    if (i < 0) return;
+    var who = e.detail.slice(0, i), hrs = parseFloat(e.detail.slice(i + 1));
+    if (!isNaN(hrs)) h[who] = (h[who] || 0) + hrs;
+  });
+  return h;
+}
+function exportCsv() {
+  var lines = ["ts,kind,detail"];
+  S.events.forEach(function (e) { lines.push(fmtTs(e.ts) + "," + e.kind + ",\"" + e.detail.replace(/"/g, '""') + "\""); });
+  lines.push("");
+  lines.push("VOLUNTEER HOURS (FEMA in-kind seed)");
+  var h = hoursByPerson();
+  Object.keys(h).sort().forEach(function (who) { lines.push(who + "," + h[who].toFixed(2) + " h"); });
+  return lines.join("\n") + "\n";
+}
+
+function skillChips(elId, prefix) {
+  document.getElementById(elId).innerHTML = SKILLS.map(function (s) {
+    return '<label><input type="checkbox" value="' + esc(s) + '" data-' + prefix + '> ' + esc(s) + "</label>";
+  }).join("");
+}
+function checkedSkills(attr) {
+  return Array.prototype.map.call(document.querySelectorAll("[data-" + attr + "]:checked"), function (c) { return c.value; });
+}
+function renderBoard() {
+  var ph = PHASES[S.phase];
+  document.getElementById("phase-banner").innerHTML =
+    '<div class="card"><div class="row" style="justify-content:space-between"><b>' + esc(ph.name) + '</b>' +
+    (S.phase < PHASES.length - 1 ? '<button class="btn ghost" data-act="advance-phase">Advance phase</button>' : '<span class="pill">Final phase</span>') + "</div>" +
+    '<p class="tiny">Starter task types: ' + esc(ph.task_types.join(", ")) + "</p></div>";
+  var t = nowS();
+  document.getElementById("board-crews").innerHTML = S.crews.length ? S.crews.map(function (c) {
+    var st = parStatus(c, t);
+    var leader = volById(c.leaderId);
+    return '<div class="card"><div class="row" style="justify-content:space-between"><b>' + esc(c.name) + '</b>' +
+      (st.missed ? '<span class="par-missed">PAR MISSED</span>' : '<span class="par-ok">PAR OK · next due in ' + Math.ceil(st.dueIn / 60) + " min</span>") + "</div>" +
+      '<p class="tiny">Leader: ' + esc(leader ? leader.name : "—") + " · " + c.members.length + " members · PAR every " + Math.round(c.parSec / 60) + " min · last check-in " + fmtTs(c.lastCheckin) + "</p>" +
+      '<button class="btn acc" data-checkin="' + c.id + '">Check in (PAR)</button></div>';
+  }).join("") : '<div class="card"><p>No crews yet — build one from the Crews tab.</p></div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-checkin]"), function (b) {
+    b.addEventListener("click", function () {
+      var c = crewById(parseInt(b.getAttribute("data-checkin"), 10));
+      c.lastCheckin = nowS(); logEvent("par_checkin", "crew #" + c.id + " checked in (PAR)"); save(); XP.success(); renderBoard(); toast(c.name + " checked in.");
+    });
+  });
+  var open = S.tasks.filter(function (x) { return x.status === "open"; });
+  var assigned = S.tasks.filter(function (x) { return x.status === "assigned"; });
+  document.getElementById("board-tasks").innerHTML =
+    '<div class="statgrid"><div class="stat"><b>' + open.length + '</b><span>open</span></div>' +
+    '<div class="stat"><b>' + assigned.length + '</b><span>assigned</span></div>' +
+    '<div class="stat"><b>' + S.tasks.filter(function (x) { return x.status === "done"; }).length + '</b><span>done</span></div>' +
+    '<div class="stat"><b>' + S.vols.length + '</b><span>volunteers</span></div></div>';
+  bindActions(document.getElementById("phase-banner"));
+}
+function renderPeople() {
+  document.getElementById("roster").innerHTML = S.vols.length ? S.vols.map(function (v) {
+    return '<div class="card"><b>' + esc(v.name) + '</b> <span class="pill">' + (v.waiver === "attested" ? "waiver attested (local)" : "waiver pending") + "</span>" +
+      '<p class="tiny">' + esc(v.skills.join(", ") || "No skills listed") + (v.contact ? " · " + esc(v.contact) : "") + (v.notes ? " · " + esc(v.notes) : "") + "</p></div>";
+  }).join("") : '<div class="card"><p>Roster is empty.</p></div>';
+}
+function renderCrews() {
+  document.getElementById("c-leader").innerHTML = S.vols.map(function (v) { return '<option value="' + v.id + '">' + esc(v.name) + "</option>"; }).join("");
+  document.getElementById("c-members").innerHTML = S.vols.map(function (v) {
+    return '<label><input type="checkbox" value="' + v.id + '" data-member> ' + esc(v.name) + "</label>";
+  }).join("");
+  document.getElementById("crew-list").innerHTML = S.crews.length ? S.crews.map(function (c) {
+    var names = c.members.map(function (mid) { var v = volById(mid); return v ? v.name : "?"; }).join(", ");
+    return '<div class="card"><b>' + esc(c.name) + '</b><p class="tiny">Members: ' + esc(names) + " · PAR every " + Math.round(c.parSec / 60) + " min</p></div>";
+  }).join("") : '<div class="card"><p>No crews yet.</p></div>';
+}
+function renderTasks() {
+  var ph = PHASES[S.phase];
+  document.getElementById("phase-types").textContent = "Current phase starter types: " + ph.task_types.join(", ") + " (all types stay available).";
+  document.getElementById("t-type").innerHTML = ALL_TASK_TYPES.map(function (x) { return "<option" + (ph.task_types.indexOf(x) >= 0 ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("");
+  document.getElementById("task-list").innerHTML = S.tasks.length ? S.tasks.slice().reverse().map(function (x) {
+    var h = '<div class="card"><div class="row" style="justify-content:space-between"><b>#' + x.id + " " + esc(x.title) + '</b><span class="pill">' + x.status + "</span></div>" +
+      '<p class="tiny">' + esc(x.type) + (x.loc ? " · " + esc(x.loc) : "") + (x.skillsNeeded.length ? " · needs: " + esc(x.skillsNeeded.join(", ")) : "") + "</p>";
+    if (x.status === "open" && S.crews.length) {
+      var ranked = S.crews.slice().sort(function (a, b) { return matchScore(x, b).score - matchScore(x, a).score; });
+      h += '<div class="row"><select id="assign-' + x.id + '">' + ranked.map(function (c) {
+        var ms = matchScore(x, c);
+        return '<option value="' + c.id + '">' + esc(c.name) + " (skill match " + ms.score + (ms.got.length ? ": " + esc(ms.got.join(", ")) : "") + ")</option>";
+      }).join("") + '</select><button class="btn acc" data-assign="' + x.id + '">Assign</button></div>';
+    }
+    if (x.status === "assigned") {
+      var c = crewById(x.crewId);
+      h += '<p class="tiny">Assigned to ' + esc(c ? c.name : "?") + " at " + fmtTs(x.assignedAt) + '</p>' +
+        '<div class="row"><input type="text" id="note-' + x.id + '" placeholder="Photo note / photo file ref"><button class="btn acc" data-done="' + x.id + '">Complete</button></div>';
+    }
+    if (x.status === "done") h += '<p class="tiny">Completed ' + fmtTs(x.completedAt) + (x.photoNote ? " · " + esc(x.photoNote) : "") + "</p>";
+    return h + "</div>";
+  }).join("") : '<div class="card"><p>No tasks yet.</p></div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-assign]"), function (b) {
+    b.addEventListener("click", function () {
+      var x = S.tasks.filter(function (y) { return y.id === parseInt(b.getAttribute("data-assign"), 10); })[0];
+      var cid = parseInt(document.getElementById("assign-" + x.id).value, 10);
+      x.status = "assigned"; x.crewId = cid; x.assignedAt = nowS();
+      logEvent("task_assign", "task #" + x.id + " assigned to crew #" + cid); save(); XP.success(); renderTasks(); renderBoard(); toast("Task assigned.");
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-done]"), function (b) {
+    b.addEventListener("click", function () {
+      var x = S.tasks.filter(function (y) { return y.id === parseInt(b.getAttribute("data-done"), 10); })[0];
+      x.photoNote = document.getElementById("note-" + x.id).value || "";
+      x.status = "done"; x.completedAt = nowS();
+      logEvent("task_done", "task #" + x.id + " completed photo_note=" + x.photoNote);
+      var hrs = Math.max(0.25, (x.completedAt - x.assignedAt) / 3600);
+      var crew = crewById(x.crewId);
+      if (crew) crew.members.forEach(function (mid) { var v = volById(mid); if (v) logEvent("hours", v.name + ":" + hrs.toFixed(2)); });
+      save(); XP.success(); renderTasks(); renderBoard(); toast("Task completed — hours logged.");
+    });
+  });
+}
+function renderLog() {
+  var h = hoursByPerson();
+  var names = Object.keys(h).sort();
+  document.getElementById("hours-box").innerHTML = '<div class="card"><b>Volunteer hours</b>' +
+    (names.length ? names.map(function (n) { return '<p class="tiny">' + esc(n) + " — " + h[n].toFixed(2) + " h</p>"; }).join("") : '<p class="tiny">No hours yet — hours are credited to crew members when a task is completed (0.25 h minimum per task).</p>') + "</div>";
+  document.getElementById("event-list").innerHTML = S.events.slice().reverse().map(function (e) {
+    return '<div class="evt"><b>' + esc(e.kind) + "</b> · " + fmtTs(e.ts) + " — " + esc(e.detail) + "</div>";
+  }).join("");
+}
+function bindActions(root) {
+  Array.prototype.forEach.call(root.querySelectorAll("[data-act]"), function (b) {
+    if (b.__bound) return; b.__bound = true;
+    b.addEventListener("click", function () {
+      var act = b.getAttribute("data-act");
+      if (act === "go-people") show("people", true);
+      else if (act === "go-tasks") show("tasks", true);
+      else if (act === "advance-phase") {
+        if (S.phase < PHASES.length - 1) { S.phase++; logEvent("phase_advance", "advanced to " + PHASES[S.phase].name); save(); XP.success(); renderBoard(); renderTasks(); toast("Advanced: " + PHASES[S.phase].name); }
+      }
+      else if (act === "enroll") {
+        var name = document.getElementById("v-name").value.trim();
+        if (!name) { toast("A name is required."); return; }
+        var attested = document.getElementById("v-waiver").checked;
+        var v = { id: S.nextVol++, name: name, skills: checkedSkills("vskill"), contact: document.getElementById("v-contact").value.trim(), notes: document.getElementById("v-notes").value.trim(), waiver: attested ? "attested" : "pending" };
+        S.vols.push(v);
+        logEvent("enroll", "volunteer #" + v.id + " " + name + " skills=[" + v.skills.join(", ") + "]");
+        if (attested) logEvent("waiver", "volunteer #" + v.id + " " + name + " attested waiver locally (Lite placeholder; not an e-signature)");
+        save(); XP.success(); renderPeople(); renderCrews(); renderBoard(); toast(name + " enrolled.");
+      }
+      else if (act === "create-crew") {
+        var cn = document.getElementById("c-name").value.trim();
+        if (!cn) { toast("Name the crew."); return; }
+        var leader = parseInt(document.getElementById("c-leader").value, 10);
+        var members = Array.prototype.map.call(document.querySelectorAll("[data-member]:checked"), function (c) { return parseInt(c.value, 10); });
+        if (leader && members.indexOf(leader) < 0) members.push(leader);
+        if (!members.length) { toast("Pick at least one member."); return; }
+        var crew = { id: S.nextCrew++, name: cn, leaderId: leader, parSec: parseInt(document.getElementById("c-par").value, 10), lastCheckin: nowS(), members: members };
+        S.crews.push(crew);
+        logEvent("crew_create", "crew #" + crew.id + " " + cn + " leader=#" + leader + " members=" + members.join(","));
+        save(); XP.success(); renderCrews(); renderBoard(); toast("Crew created.");
+      }
+      else if (act === "create-task") {
+        var title = document.getElementById("t-title").value.trim();
+        if (!title) { toast("Give the task a title."); return; }
+        var x = { id: S.nextTask++, title: title, type: document.getElementById("t-type").value, loc: document.getElementById("t-loc").value.trim(), skillsNeeded: checkedSkills("tskill"), status: "open", crewId: 0, photoNote: "", createdAt: nowS(), assignedAt: 0, completedAt: 0 };
+        S.tasks.push(x);
+        logEvent("task_create", "task #" + x.id + " " + title + " loc=" + x.loc);
+        save(); XP.success(); renderTasks(); renderBoard(); toast("Task posted.");
+      }
+      else if (act === "export-csv") { exportText(exportCsv(), "muster-after-action-log.csv"); XP.success(); }
+    });
+  });
+}
+skillChips("v-skills", "vskill");
+skillChips("t-skills", "tskill");
+document.querySelectorAll("#v-skills input").forEach(function (c) { c.setAttribute("data-vskill", ""); });
+document.querySelectorAll("#t-skills input").forEach(function (c) { c.setAttribute("data-tskill", ""); });
+bindActions(document);
+Array.prototype.forEach.call(document.querySelectorAll("nav#tabs button"), function (b) {
+  b.addEventListener("click", function () {
+    var v = b.dataset.view;
+    if (v === "home") renderBoard(); if (v === "people") renderPeople();
+    if (v === "crews") renderCrews(); if (v === "tasks") renderTasks(); if (v === "log") renderLog();
+    show(v, true);
+  });
+});
+window.__app = { state: function () { return S; }, matchScore: matchScore, parStatus: parStatus, hoursByPerson: hoursByPerson, exportCsv: exportCsv, skills: SKILLS, phases: PHASES, xpCount: function () { return XP.count(); } };
+renderBoard(); renderPeople(); renderCrews(); renderTasks(); renderLog(); show("home");
+setInterval(function () { if (window.__curView === "home") renderBoard(); }, 30000);
+
+</script>
+</body>
+</html>
